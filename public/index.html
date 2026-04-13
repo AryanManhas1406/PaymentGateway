@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Payment Demo</title>
+</head>
+
+<body>
+
+<h2>Razorpay Payment Demo</h2>
+
+<button id="pay-btn">Pay ₹500</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+document.getElementById("pay-btn").onclick = async function(){
+
+ const res = await fetch("http://localhost:5000/create-order",{
+
+   method: "POST"
+
+ });
+
+ const data = await res.json();
+
+ const options = {
+
+   key: "rzp_test_SaZzTCn9OE7Xa2",
+
+   amount: data.amount,
+
+   currency: data.currency,
+
+   order_id: data.id,
+
+   name: "Test Company",
+
+   description: "Test Payment",
+
+   handler: function (response){
+
+     alert("Payment Successful");
+
+     console.log(response);
+
+   }
+
+ };
+
+ const rzp = new Razorpay(options);
+
+ rzp.open();
+
+};
+
+async function startSubscription(){
+
+const plan = await fetch("http://localhost:5000/create-plan",{
+
+   method:"POST"
+
+ }).then(res=>res.json());
+
+  const subscription = await fetch("http://localhost:5000/create-subscription",{
+
+   method:"POST",
+
+   headers:{
+     "Content-Type":"application/json"
+   },
+
+   body: JSON.stringify({
+
+     planId: plan.id
+
+   })
+
+ }).then(res=>res.json());
+
+ const options = {
+
+   key: "rzp_test_SaZzTCn9OE7Xa2",
+
+   subscription_id: subscription.id,
+   payment_capture: 1,
+
+   name: "Subscription Demo",
+
+   description: "Monthly Plan",
+
+   handler: function(response){
+
+     console.log(response);
+
+     alert("Subscription started");
+
+   }
+
+ };
+
+ const rzp = new Razorpay(options);
+
+ rzp.open();
+
+}
+
+</script>
+
+<button onclick="startSubscription()">
+Subscribe ₹500/month
+</button>
+
+
+
+</body>
+
+</html>
